@@ -1,0 +1,109 @@
+@if (store.carregando()) {
+  <div class="lista">
+    <div class="esqueleto"></div>
+    <div class="esqueleto"></div>
+  </div>
+} @else {
+  @if (store.erro()) {
+    <p class="aviso aviso--erro">{{ store.erro() }}</p>
+  }
+  @if (store.aviso()) {
+    <p class="aviso aviso--ok">{{ store.aviso() }}</p>
+  }
+
+  <section class="cartao bloco">
+    <h2 class="bloco__titulo">1 · Para quem</h2>
+    <label class="campo campo--linha">
+      <input type="checkbox" [checked]="paraTodos() || publica()" [disabled]="publica()" (change)="paraTodos.set(!paraTodos())" />
+      <span>Todos os detetives</span>
+    </label>
+    @if (publica()) {
+      <p class="texto-menor texto-suave">Comunicado da agência: vai para a mesa inteira.</p>
+    }
+    @if (!(paraTodos() || publica())) {
+      <div class="marcas">
+        @for (p of personagemOpcoes(); track p.id) {
+          <label class="marca">
+            <input
+              type="checkbox"
+              [checked]="estaSelecionado(p.id)"
+              (change)="alternarPersonagem(p.id)"
+            />
+            <span>{{ p.titulo }}</span>
+          </label>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="cartao bloco">
+    <h2 class="bloco__titulo">2 · Qual pista</h2>
+    <label class="campo">
+      <span>Pista do caso {{ store.catalogo()?.sessao_nome }}</span>
+      <select
+        [ngModel]="pistaId() ?? ''"
+        (ngModelChange)="escolherPista($event)"
+        name="pista"
+      >
+        <option value="">Escolha uma pista…</option>
+        @for (p of pistaOpcoes(); track p.id) {
+          <option [value]="p.id">
+            {{ p.titulo }}{{ p.especialidade ? ' · ' + p.especialidade : '' }}{{ p.tipo === 'global' ? ' · global' : '' }}
+          </option>
+        }
+      </select>
+    </label>
+
+    @if (pista()) {
+      <p class="texto-menor texto-suave">NPCs ligados: {{ nomesDeNpc() }}</p>
+    }
+  </section>
+
+  @if (pista()) {
+    <section class="cartao bloco">
+      <h2 class="bloco__titulo">3 · Que nível</h2>
+      <div class="nivelzinho">
+        @for (n of niveis(); track n.nivel) {
+          <button
+            class="btn nivel"
+            [class.btn--primario]="nivel() === n.nivel"
+            (click)="nivel.set(n.nivel)"
+          >
+            Nível {{ n.nivel }}
+          </button>
+        }
+      </div>
+      <p class="texto-menor texto-suave">
+        {{ niveis().length }} nível(s) nesta pista. Você pode liberar um nível maior do que o dado deu.
+      </p>
+
+      @if (nivelEscolhido(); as escolhido) {
+        <div class="previa">
+          <h3 class="previa__titulo">Prévia do que o jogador vai ler</h3>
+          <p class="conteudo-pista">{{ escolhido.texto }}</p>
+          @if (escolhido.midias.length > 0) {
+            <p class="texto-menor texto-suave">{{ escolhido.midias.length }} anexo(s) neste nível.</p>
+          }
+        </div>
+      }
+
+      <label class="campo">
+        <span>d20 do jogador (opcional, só para o histórico)</span>
+        <input
+          type="number"
+          min="1"
+          max="20"
+          inputmode="numeric"
+          [ngModel]="d20()"
+          (ngModelChange)="d20.set($event)"
+          name="d20"
+          placeholder="—"
+        />
+      </label>
+
+      <button class="btn btn--primario btn--largo" [disabled]="!podeLiberar() || store.ocupado()" (click)="liberar()">
+        {{ store.ocupado() ? 'Liberando…' : 'Liberar para ' + (publica() || paraTodos() ? 'todos' : selecionados().size + ' detetive(s)') }}
+      </button>
+    </section>
+  }
+}

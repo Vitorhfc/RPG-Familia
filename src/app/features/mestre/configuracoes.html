@@ -1,0 +1,96 @@
+@if (erro()) {
+  <p class="aviso aviso--erro">{{ erro() }}</p>
+}
+@if (aviso()) {
+  <p class="aviso aviso--ok">{{ aviso() }}</p>
+}
+
+<section class="cartao">
+  <h2 class="bloco__titulo">Vez de quem</h2>
+  <p class="texto-menor texto-suave">
+    Só aparece como um aviso no quadro. O sistema não controla turnos: quem conduz a mesa é você.
+  </p>
+  <label class="campo">
+    <span>Marcado no quadro</span>
+    <select
+      [ngModel]="estado()?.vez_de_personagem_id ?? ''"
+      (ngModelChange)="definirVez($event)"
+      name="vez"
+    >
+      <option value="">Sem marcação</option>
+      @for (p of personagens(); track p.id) {
+        <option [value]="p.id">{{ p.titulo }}</option>
+      }
+    </select>
+  </label>
+</section>
+
+<section class="cartao">
+  <h2 class="bloco__titulo">Limite de fixações no quadro</h2>
+  <div class="fileira">
+    <label class="campo">
+      <span>Padrão da mesa</span>
+      <input type="number" min="0" max="20" [ngModel]="limitePadrao()" (ngModelChange)="limitePadrao.set($event)" name="padrao" />
+    </label>
+    <button class="btn" (click)="salvarLimitePadrao()">Salvar padrão</button>
+  </div>
+
+  <div class="limites">
+    @for (p of personagens(); track p.id) {
+      <div class="limite">
+        <span>{{ p.titulo }}</span>
+        <input
+          type="number"
+          min="0"
+          max="20"
+          placeholder="padrão"
+          [ngModel]="limiteDe(p.id)"
+          (ngModelChange)="alterarLimite(p.id, $event)"
+          [name]="'limite-' + p.id"
+        />
+        <button class="btn btn--estreito" (click)="salvarLimite(p.id)">Salvar</button>
+      </div>
+    }
+  </div>
+  <p class="texto-menor texto-suave">Deixe vazio para o detetive seguir o padrão da mesa.</p>
+</section>
+
+<section class="cartao">
+  <h2 class="bloco__titulo">Quadro</h2>
+  <button class="btn btn--perigo" (click)="limparQuadro()">Tirar todos os cards do quadro</button>
+</section>
+
+<section class="cartao">
+  <h2 class="bloco__titulo">Senha do mestre</h2>
+  <div class="grade-2">
+    <label class="campo">
+      <span>Nova senha</span>
+      <input type="password" [ngModel]="novaSenha()" (ngModelChange)="novaSenha.set($event)" name="nova-senha" autocomplete="new-password" />
+    </label>
+    <label class="campo">
+      <span>Repetir</span>
+      <input type="password" [ngModel]="confirmacaoSenha()" (ngModelChange)="confirmacaoSenha.set($event)" name="confirma-senha" autocomplete="new-password" />
+    </label>
+  </div>
+  <button class="btn" (click)="trocarSenha()">Trocar senha</button>
+</section>
+
+<section class="cartao perigo">
+  <h2 class="bloco__titulo">Zerar a partida</h2>
+  <p class="texto-menor texto-suave">
+    Apaga liberações, fixações e anotações do caso que está na mesa
+    @if (emAndamento()) {
+      <strong>— que já tem {{ liberacoesDoCasoAtivo() }} liberação(ões)</strong>
+    }
+    . Os outros casos não são tocados.
+  </p>
+  <div class="fileira">
+    <label class="campo">
+      <span>Digite RESETAR para confirmar</span>
+      <input type="text" [ngModel]="textoReset()" (ngModelChange)="textoReset.set($event)" name="reset" placeholder="RESETAR" />
+    </label>
+    <button class="btn btn--perigo" [disabled]="textoReset().trim().toUpperCase() !== 'RESETAR'" (click)="resetar()">
+      Apagar a partida deste caso
+    </button>
+  </div>
+</section>

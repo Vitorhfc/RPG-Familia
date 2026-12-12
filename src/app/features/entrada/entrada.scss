@@ -1,0 +1,129 @@
+.entrada {
+  display: grid;
+  gap: 18px;
+  padding-top: 24px;
+}
+
+.entrada__selo {
+  border: 1px solid var(--cor-borda);
+  border-left: 3px solid var(--cor-destaque);
+  border-radius: var(--raio);
+  padding: 16px;
+  background: linear-gradient(180deg, rgba(215, 169, 75, 0.05), transparent 60%), var(--cor-superficie);
+}
+
+.entrada__carimbo {
+  display: block;
+  font-size: var(--texto-menor);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--cor-destaque);
+  margin-bottom: 6px;
+}
+
+.entrada__selo h1 {
+  margin: 0 0 6px;
+}
+
+.entrada__selo p {
+  margin: 0;
+}
+
+.entrada__retomada {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.entrada__nome {
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-titulo);
+}
+
+.entrada__retomada-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.entrada__opcao {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  min-height: 116px;
+  align-content: start;
+}
+
+.entrada__opcao--larga {
+  grid-column: 1 / -1;
+}
+
+.entrada__num {
+  font-family: var(--fonte-mono);
+  font-size: var(--texto-menor);
+  color: var(--cor-destaque);
+  letter-spacing: 0.18em;
+}
+
+.entrada__opcao-titulo {
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-titulo);
+  color: var(--cor-texto);
+}
+
+.entrada__painel {
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  padding: 16px;
+}
+
+.entrada__painel-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.entrada__painel-topo h2 {
+  margin: 0;
+}
+
+.entrada__aviso-mesa {
+  margin: 0 0 12px;
+  border-bottom: 1px dashed var(--cor-borda);
+  padding-bottom: 10px;
+}
+
+.entrada__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.entrada__personagem {
+  width: 100%;
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+}
+
+.entrada__personagem-titulo {
+  font-family: var(--fonte-titulo);
+  font-size: calc(var(--texto-base) * 1.12);
+}
+
+.entrada__form {
+  display: grid;
+  gap: 12px;
+}
+
+.entrada__form p {
+  margin: 0;
+}

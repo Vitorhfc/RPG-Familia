@@ -1,0 +1,130 @@
+<section class="cartao">
+  <p class="texto-menor texto-suave">
+    O dado é físico e continua na mão de quem joga. Isto aqui só lê o resultado na faixa certa e
+    sugere o nível. A decisão final é sua.
+  </p>
+
+  <div class="grade-2">
+    <label class="campo">
+      <span>Pista (define a área do teste)</span>
+      <select [ngModel]="pistaId()" (ngModelChange)="escolherPista($event)" name="pista">
+        <option value="">Escolha…</option>
+        @for (p of pistas(); track p.id) {
+          <option [value]="p.id">
+            {{ p.titulo }}{{ p.especialidade ? ' · ' + p.especialidade : ' · sem área' }}
+          </option>
+        }
+      </select>
+    </label>
+
+    <label class="campo">
+      <span>Quem testa</span>
+      <select [ngModel]="testadorId()" (ngModelChange)="escolherTestador($event)" name="testador">
+        <option value="">Escolha…</option>
+        @for (p of personagens(); track p.id) {
+          <option [value]="p.id">{{ p.titulo }}{{ p.especialidade ? ' · ' + p.especialidade : '' }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="campo">
+      <span>d20 de quem testa</span>
+      <input
+        type="number"
+        min="1"
+        max="20"
+        inputmode="numeric"
+        [ngModel]="dado()"
+        (ngModelChange)="dado.set($event)"
+        name="dado"
+        placeholder="1 a 20"
+      />
+    </label>
+
+    <label class="campo">
+      <span>Ajudante (ação "ajudar outro jogador")</span>
+      <select [ngModel]="ajudanteId()" (ngModelChange)="escolherAjudante($event)" name="ajudante">
+        <option value="">Ninguém ajudou</option>
+        @for (p of personagensSemTestador(); track p.id) {
+          <option [value]="p.id">{{ p.titulo }}{{ p.especialidade ? ' · ' + p.especialidade : '' }}</option>
+        }
+      </select>
+    </label>
+
+    @if (ajudanteId()) {
+      <label class="campo">
+        <span>d20 do ajudante</span>
+        <input
+          type="number"
+          min="1"
+          max="20"
+          inputmode="numeric"
+          [ngModel]="dadoAjudante()"
+          (ngModelChange)="dadoAjudante.set($event)"
+          name="dado-ajudante"
+          placeholder="1 a 20"
+        />
+      </label>
+    }
+  </div>
+
+  <div class="caixinhas">
+    <label class="caixinha">
+      <input
+        type="checkbox"
+        [checked]="especialistaTestador()"
+        [disabled]="!pista() || !testador()"
+        (change)="alternarTestador()"
+      />
+      <span>
+        Testador é especialista
+        @if (ajusteManual() && especialistaTestador() && !autoTestador()) {
+          <em class="texto-suave">(ajustado na mão)</em>
+        }
+      </span>
+    </label>
+
+    @if (ajudanteId()) {
+      <label class="caixinha">
+        <input
+          type="checkbox"
+          [checked]="especialistaAjudante()"
+          [disabled]="!pista()"
+          (change)="alternarAjudante()"
+        />
+        <span>
+          Ajudante é especialista
+          @if (especialistaAjudante() && !autoAjudante()) {
+            <em class="texto-suave">(ajustado na mão)</em>
+          }
+        </span>
+      </label>
+    }
+  </div>
+</section>
+
+@if (resultado().erro) {
+  <p class="aviso aviso--erro calculadora__aviso">{{ resultado().erro }}</p>
+}
+
+@if (resultado().valor; as r) {
+  <section class="cartao resultado">
+    <h2 class="resultado__titulo">Sugestão do nível</h2>
+    <p class="resultado__nivel">
+      <strong>{{ r.nivelSugerido }}</strong>
+      @if (r.nivelSugerido !== r.nivelBruto) {
+        <span class="texto-menor texto-suave">
+          — o resultado dava nível {{ r.nivelBruto }}, que esta pista não tem
+        </span>
+      }
+    </p>
+    <ul class="resultado__passos">
+      @for (passo of r.passos; track passo) {
+        <li>{{ passo }}</li>
+      }
+    </ul>
+    <button class="btn btn--primario btn--largo" (click)="levarParaPainel(r)">
+      Conferir no painel de liberação
+    </button>
+  </section>
+}

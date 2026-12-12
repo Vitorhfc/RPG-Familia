@@ -1,0 +1,95 @@
+<div class="quadro">
+  <header class="quadro__topo">
+    <div class="topo__marca">
+      Quadro da investigação
+      <small>{{ estado()?.sessao_atual ?? 'nenhum caso na mesa' }}</small>
+    </div>
+
+    @if (estado()?.vez_de) {
+      <div class="quadro__vez">Vez de: <strong>{{ estado()?.vez_de }}</strong></div>
+    }
+
+    <div class="quadro__botoes">
+      @if (telaCheiaDisponivel) {
+        <button class="btn btn--estreito" (click)="alternarTelaCheia()">
+          {{ emTelaCheia() ? 'Sair da tela cheia' : 'Tela cheia' }}
+        </button>
+      }
+      <button class="btn btn--estreito btn--fantasma" (click)="voltar()">Sair</button>
+    </div>
+  </header>
+
+  @if (erro()) {
+    <p class="aviso aviso--erro quadro__erro">{{ erro() }}</p>
+  }
+
+  @if (carregando()) {
+    <div class="quadro__vazio">
+      <div class="rotador" role="status" aria-label="Carregando o quadro"></div>
+    </div>
+  } @else if (quadro().length === 0) {
+    <p class="estado-vazio quadro__vazio">
+      Nada fixado ainda. Os detetives escolhem o que vai para a parede.
+    </p>
+  }
+
+  <div
+    #area
+    class="quadro__area"
+    (pointermove)="aoMover($event)"
+    (pointerup)="aoSoltar($event)"
+    (pointercancel)="aoSoltar($event)"
+  >
+    <div class="quadro__lona" [style.minWidth]="larguraMinima()" [style.minHeight]="alturaMinima()">
+      @for (fixacao of quadro(); track fixacao.fixacao_id) {
+        <article
+          class="cartao card"
+          [class.card--arrastando]="posicaoDe(fixacao).arrastando"
+          [style.transform]="posicaoDe(fixacao).transform"
+          (pointerdown)="aoSegurar($event, fixacao)"
+          (click)="aoClicarCard(fixacao)"
+        >
+          <span class="card__fita" aria-hidden="true"></span>
+          @if (fixacao.tipo === 'pista') {
+            <h3 class="cartao__titulo">{{ fixacao.conteudo.titulo }}</h3>
+            <p class="card__texto">{{ fixacao.conteudo.texto }}</p>
+            @if (fixacao.conteudo.midias.length > 0) {
+              <span class="chip">{{ fixacao.conteudo.midias.length }} anexo(s)</span>
+            }
+          } @else {
+            <h3 class="cartao__titulo">{{ fixacao.conteudo.nome }}</h3>
+            <p class="card__texto">{{ fixacao.conteudo.resumo }}</p>
+            <span class="chip chip--pessoa">Pessoa</span>
+          }
+          <footer class="card__quem">fixado por {{ fixacao.quem_fixou }}</footer>
+        </article>
+      }
+    </div>
+  </div>
+
+  <footer class="quadro__acoes">
+    @for (acao of acoes; track acao.numero) {
+      <span class="quadro__acao"><b>{{ acao.numero }}</b> {{ acao.texto }}</span>
+    }
+  </footer>
+</div>
+
+@if (pistaAberta(); as pista) {
+  <app-modal (fechar)="fechar()">
+    <app-conteudo-pista
+      [pista]="pista"
+      (fechar)="fechar()"
+      (npcSelecionado)="aoClicarNoNpc($event.id)"
+    />
+  </app-modal>
+}
+
+@if (npcAberto(); as npc) {
+  <app-modal (fechar)="fechar()">
+    <app-conteudo-npc
+      [npc]="npc"
+      (fechar)="fechar()"
+      (pistaSelecionada)="abrirPistaDaNpc($event)"
+    />
+  </app-modal>
+}

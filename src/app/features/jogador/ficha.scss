@@ -1,0 +1,65 @@
+.ficha__descricao {
+  margin: 0 0 8px;
+  font-family: var(--fonte-titulo);
+  font-size: calc(var(--texto-base) * 1.05);
+}
+
+.ficha__forca {
+  color: var(--cor-investigacao);
+  font-weight: 600;
+}
+
+.ficha__habilidade {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--cor-destaque);
+  background: rgba(215, 169, 75, 0.06);
+  border-radius: 0 var(--raio-suave) var(--raio-suave) 0;
+}
+
+.ficha__hab-titulo {
+  margin: 0 0 4px;
+  color: var(--cor-destaque-suave);
+}
+
+.ficha__hab-titulo::before {
+  content: '★ ';
+  color: var(--cor-destaque);
+}
+
+.ficha__contador {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.ficha__contador .btn {
+  margin-left: auto;
+}
+
+.card__linha {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.card__linha .cartao__titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.card__trecho {
+  margin: 6px 0 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

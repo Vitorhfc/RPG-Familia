@@ -1,0 +1,155 @@
+<div class="aplicacao">
+  <header class="topo">
+    <div class="topo__marca">
+      {{ nomePersonagem() || 'Detetive' }}
+      <small>{{ estado()?.sessao_atual ?? 'caso não definido' }}</small>
+    </div>
+    <button class="btn btn--estreito" (click)="trocarPersonagem()">Trocar</button>
+  </header>
+
+  @if (erro()) {
+    <p class="aviso aviso--erro">{{ erro() }}</p>
+  }
+
+  @if (carregando()) {
+    <div class="lista">
+      <div class="esqueleto"></div>
+      <div class="esqueleto"></div>
+    </div>
+  } @else {
+    <section class="cartao ficha">
+      <p class="ficha__descricao">{{ personagem()?.descricao_curta }}</p>
+      @if (especialidadeNome()) {
+        <p class="texto-menor texto-suave">
+          Área de domínio: <strong class="ficha__forca">{{ especialidadeNome() }}</strong>
+        </p>
+      }
+      @if (personagem()?.habilidade_especial_texto) {
+        <div class="ficha__habilidade">
+          <h3 class="ficha__hab-titulo">{{ personagem()?.habilidade_especial_titulo }}</h3>
+          <p class="texto-menor">{{ personagem()?.habilidade_especial_texto }}</p>
+        </div>
+      }
+      <div class="ficha__contador">
+        <span class="chip">Fixadas: {{ totalFixado() }} / {{ limite() }}</span>
+        @if (semEspaco()) {
+          <span class="texto-menor texto-suave">Tire algo do quadro para fixar outra.</span>
+        }
+        <button class="btn btn--estreito btn--fantasma" (click)="irParaQuadro()">Abrir quadro</button>
+      </div>
+    </section>
+
+    <nav class="abas">
+      <button
+        class="abas__botao"
+        [attr.aria-selected]="aba() === 'pistas'"
+        (click)="trocarAba('pistas')"
+      >
+        Pistas
+        @if (temNovidade()) {
+          <span class="novidade" title="Tem coisa nova aqui"></span>
+        }
+      </button>
+      <button class="abas__botao" [attr.aria-selected]="aba() === 'npcs'" (click)="trocarAba('npcs')">
+        Pessoas
+      </button>
+    </nav>
+
+    @if (aba() === 'pistas') {
+      @if (pistas().length === 0) {
+        <p class="estado-vazio">Nenhuma pista liberada ainda. O mestre abre o que vocês conquistam.</p>
+      } @else {
+        <div class="lista">
+          @for (item of pistas(); track item.pista.id) {
+            <article class="cartao cartao--acao card" (click)="abrirPista(item.pista)">
+              <div class="card__linha">
+                <h3 class="cartao__titulo">
+                  @if (item.novidade) {
+                    <span class="novidade" title="Novidade"></span>
+                  }
+                  {{ item.pista.titulo }}
+                </h3>
+                @if (item.pista.especialidade) {
+                  <span class="chip">{{ item.pista.especialidade }}</span>
+                }
+              </div>
+              <p class="texto-menor texto-suave card__trecho">{{ item.pista.texto }}</p>
+              <div class="cartao__rodape" (click)="$event.stopPropagation()">
+                <span class="texto-menor texto-suave">
+                  {{ item.pista.midias.length > 0 ? item.pista.midias.length + ' anexo(s)' : 'Documento' }}
+                </span>
+                <app-botao-fixar
+                  [personagemId]="personagemId()"
+                  tipo="pista"
+                  [refId]="item.pista.id"
+                  [fixacaoId]="fixacaoDe('pista', item.pista.id)"
+                  [indice]="indice"
+                  [rotulo]="fixacaoDe('pista', item.pista.id) ? 'No quadro' : 'Fixar'"
+                  (mudou)="aoMudarFixacao()"
+                />
+              </div>
+            </article>
+          }
+        </div>
+      }
+    } @else {
+      @if (npcs().length === 0) {
+        <p class="estado-vazio">Ninguém foi identificado ainda.</p>
+      } @else {
+        <div class="lista">
+          @for (npc of npcs(); track npc.id) {
+            <article class="cartao cartao--acao card" (click)="abrirNpc(npc.id)">
+              <div class="card__linha">
+                <h3 class="cartao__titulo">{{ npc.nome }}</h3>
+                @if (npc.nota) {
+                  <span class="chip">com anotações</span>
+                }
+              </div>
+              <p class="texto-menor texto-suave card__trecho">{{ npc.resumo }}</p>
+              <div class="cartao__rodape" (click)="$event.stopPropagation()">
+                <span class="texto-menor texto-suave">Toque para ver o que sabemos</span>
+                <app-botao-fixar
+                  [personagemId]="personagemId()"
+                  tipo="npc"
+                  [refId]="npc.id"
+                  [fixacaoId]="fixacaoDe('npc', npc.id)"
+                  [indice]="indice"
+                  [rotulo]="fixacaoDe('npc', npc.id) ? 'No quadro' : 'Fixar'"
+                  (mudou)="aoMudarFixacao()"
+                />
+              </div>
+            </article>
+          }
+        </div>
+      }
+    }
+  }
+</div>
+
+@if (pistaAberta(); as pista) {
+  <app-modal (fechar)="fecharPista()">
+    <app-conteudo-pista
+      [pista]="pista"
+      [personagemId]="personagemId()"
+      [fixacaoId]="fixacaoDe('pista', pista.id)"
+      [indice]="indice"
+      (fechar)="fecharPista()"
+      (npcSelecionado)="abrirNpc($event.id)"
+      (mudouFixacao)="aoMudarFixacao()"
+    />
+  </app-modal>
+}
+
+@if (npcAberto(); as npc) {
+  <app-modal (fechar)="fecharNpc()">
+    <app-conteudo-npc
+      [npc]="npc"
+      [personagemId]="personagemId()"
+      [fixacaoId]="fixacaoDe('npc', npc.id)"
+      [indice]="indice"
+      (fechar)="fecharNpc()"
+      (pistaSelecionada)="abrirPistaDoNpc($event)"
+      (mudouFixacao)="aoMudarFixacao()"
+    />
+  </app-modal>
+}

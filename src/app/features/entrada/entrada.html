@@ -1,0 +1,130 @@
+<div class="aplicacao entrada">
+  <header class="entrada__selo">
+    <span class="entrada__carimbo">Agência Íris · divisão de casos difíceis</span>
+    <h1>Sistema do caso</h1>
+    <p class="texto-suave">
+      Um caso, uma mesa, dados de verdade na mão. Este sistema guarda fichas, libera pistas e
+      sustenta o quadro — quem narra é o mestre.
+    </p>
+  </header>
+
+  @if (erro(); as mensagem) {
+    <div class="aviso aviso--erro" role="alert">
+      <div>
+        {{ mensagem }}
+        <button class="btn btn--estreito" type="button" (click)="carregar()">Tentar de novo</button>
+      </div>
+    </div>
+  }
+
+  @if (personagemAtual(); as nome) {
+    <div class="cartao entrada__retomada">
+      <div>
+        <p class="texto-menor texto-suave">Este dispositivo está jogando como</p>
+        <strong class="entrada__nome">{{ nome }}</strong>
+      </div>
+      <div class="entrada__retomada-acoes">
+        <button class="btn btn--primario" type="button" (click)="continuar()">Abrir minha pasta</button>
+        <button class="btn btn--fantasma" type="button" (click)="trocar()">Trocar de personagem</button>
+      </div>
+    </div>
+  }
+
+  @switch (modo()) {
+    @case ('menu') {
+      <nav class="grade-2" aria-label="Escolha como entrar">
+        <button class="cartao cartao--acao entrada__opcao" type="button" (click)="abrir('jogador')">
+          <span class="entrada__num">01</span>
+          <span class="entrada__opcao-titulo">Sou jogador</span>
+          <span class="texto-suave texto-menor">Escolha um detetive e abra a própria pasta de pistas.</span>
+        </button>
+
+        <button class="cartao cartao--acao entrada__opcao" type="button" (click)="abrir('mestre')">
+          <span class="entrada__num">02</span>
+          <span class="entrada__opcao-titulo">Sou o mestre</span>
+          <span class="texto-suave texto-menor">Liberação de pistas, calculadora de teste e regras.</span>
+        </button>
+
+        <button class="cartao cartao--acao entrada__opcao entrada__opcao--larga" type="button" (click)="abrirQuadro()">
+          <span class="entrada__num">03</span>
+          <span class="entrada__opcao-titulo">Quadro geral</span>
+          <span class="texto-suave texto-menor">
+            Tela da TV no meio da mesa: pistas e NPCs fixados por todos, em tempo real.
+          </span>
+        </button>
+      </nav>
+    }
+
+    @case ('jogador') {
+      <section class="entrada__painel">
+        <div class="entrada__painel-topo">
+          <h2>Quem vai jogar?</h2>
+          <button class="btn btn--estreito btn--fantasma" type="button" (click)="voltar()">Voltar</button>
+        </div>
+
+        @if (carregando()) {
+          <div class="lista" aria-live="polite">
+            @for (item of [1, 2, 3]; track item) {
+              <div class="esqueleto"></div>
+            }
+          </div>
+        } @else {
+          <p class="texto-menor texto-suave entrada__aviso-mesa">
+            O sistema não bloqueia dois dispositivos no mesmo detetive — quem controla isso é o mestre
+            na mesa.
+          </p>
+          <ul class="lista entrada__lista">
+            @for (personagem of personagens(); track personagem.id) {
+              <li>
+                <button class="cartao cartao--acao entrada__personagem" type="button" (click)="escolher(personagem)">
+                  <span class="entrada__personagem-titulo">{{ personagem.titulo }}</span>
+                  <span class="texto-suave texto-menor">{{ personagem.descricao_curta }}</span>
+                  @if (personagem.habilidade_especial_titulo) {
+                    <span class="chip">{{ personagem.habilidade_especial_titulo }}</span>
+                  }
+                </button>
+              </li>
+            } @empty {
+              <li class="estado-vazio">Nenhum detetive cadastrado ainda.</li>
+            }
+          </ul>
+        }
+      </section>
+    }
+
+    @case ('mestre') {
+      <section class="entrada__painel" id="mestre">
+        <div class="entrada__painel-topo">
+          <h2>Mesa do mestre</h2>
+          <button class="btn btn--estreito btn--fantasma" type="button" (click)="voltar()">Voltar</button>
+        </div>
+
+        <form class="entrada__form" (ngSubmit)="entrar()">
+          <label class="campo">
+            Senha do mestre
+            <input
+              type="password"
+              name="senha"
+              autocomplete="off"
+              inputmode="text"
+              placeholder="••••••"
+              [ngModel]="senha()"
+              (ngModelChange)="senha.set($event)"
+            />
+          </label>
+          <button class="btn btn--primario btn--largo" type="submit" [disabled]="validando() || !senha()">
+            @if (validando()) {
+              <span class="rotador" aria-hidden="true"></span>
+              Conferindo…
+            } @else {
+              Entrar
+            }
+          </button>
+          <p class="texto-menor texto-suave">
+            A senha fica guardada só nesta aba. Fecheu a aba, pediu de novo.
+          </p>
+        </form>
+      </section>
+    }
+  }
+</div>

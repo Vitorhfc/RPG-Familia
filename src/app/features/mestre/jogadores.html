@@ -1,0 +1,92 @@
+@if (carregando()) {
+  <div class="lista">
+    <div class="esqueleto"></div>
+    <div class="esqueleto"></div>
+  </div>
+}
+
+@if (erro()) {
+  <p class="aviso aviso--erro">{{ erro() }}</p>
+}
+@if (aviso()) {
+  <p class="aviso aviso--ok">{{ aviso() }}</p>
+}
+
+@for (p of personagens(); track p.id) {
+  <section class="cartao">
+    <header class="dossiê__cabeca">
+      <h2 class="cartao__titulo">{{ p.titulo }}</h2>
+      <div class="chip-group">
+        @if (p.especialidade) {
+          <span class="chip">{{ p.especialidade }}</span>
+        }
+        <span class="chip">Fixadas: {{ p.fixado_no_quadro }} / {{ p.limite_fixacoes }}</span>
+      </div>
+      <button class="btn btn--estreito btn--fantasma" (click)="alternar(p.id)">
+        {{ estaAberto(p.id) ? 'Fechar' : 'Ver o que ele tem' }}
+      </button>
+    </header>
+
+    @if (p.pistas.length === 0) {
+      <p class="texto-menor texto-suave">Nenhuma pista liberada para este detetive neste caso.</p>
+    }
+
+    @if (estaAberto(p.id)) {
+      <div class="lista-pistas">
+        @for (linha of p.pistas; track linha.pista_id) {
+          <div class="linha-pista">
+            <div>
+              <strong>{{ linha.titulo }}</strong>
+              @if (linha.tipo === 'global') {
+                <span class="chip">global</span>
+              }
+              @if (!linha.lida) {
+                <span class="chip chip--novo">ainda não leu</span>
+              }
+              <p class="texto-menor texto-suave">
+                {{ linha.niveis_existentes.length }} nível(is) na pista
+                @if (linha.d20_anotado !== null) {
+                  · d20 anotado: {{ linha.d20_anotado }}
+                }
+              </p>
+            </div>
+            <label class="campo">
+              <span class="texto-menor">nível atual</span>
+              <select
+                [ngModel]="linha.nivel_atual + ''"
+                (ngModelChange)="ajustar(p.id, linha.pista_id, +$event)"
+                [name]="'nivel-' + p.id + '-' + linha.pista_id"
+              >
+                @for (nivel of linha.niveis_existentes; track nivel) {
+                  <option [value]="nivel + ''">Nível {{ nivel }}</option>
+                }
+                <option value="0">Remover</option>
+              </select>
+            </label>
+          </div>
+        }
+      </div>
+    }
+  </section>
+}
+
+<section class="cartao">
+  <h2 class="cartao__titulo">Histórico de liberações deste caso</h2>
+  @if (historico().length === 0) {
+    <p class="texto-menor texto-suave">Nada registrado ainda.</p>
+  } @else {
+    <ul class="historico">
+      @for (evento of historico(); track evento.id) {
+        <li>
+          <time>{{ data(evento.criado_em) }}</time> ·
+          <strong>{{ evento.personagem }}</strong> recebeu “{{ evento.pista }}” no nível
+          {{ evento.nivel }}
+          <span class="texto-suave">({{ origem(evento.origem) }})</span>
+          @if (evento.d20_anotado !== null) {
+            <span class="texto-suave">· d20 {{ evento.d20_anotado }}</span>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>
